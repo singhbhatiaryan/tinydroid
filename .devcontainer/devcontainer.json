@@ -1,0 +1,24 @@
+{
+  "name": "Tinydroid",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {}
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "16gb"
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends clang lld openjdk-17-jdk zip unzip curl python3 e2fsprogs ca-certificates && sudo rm -rf /var/lib/apt/lists/*",
+  "forwardPorts": [8080, 5555],
+  "portsAttributes": {
+    "8080": {
+      "label": "Tinydroid Web UI",
+      "onAutoForward": "openPreview"
+    },
+    "5555": {
+      "label": "ADB",
+      "onAutoForward": "silent"
+    }
+  }
+}
