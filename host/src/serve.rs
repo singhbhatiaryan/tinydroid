@@ -53,9 +53,11 @@ impl Client {
         self.inp.drain(..e + 4);
         let get = |k: &str| q.lines().find_map(|l| { let (n, v) = l.split_once(':')?; if n.eq_ignore_ascii_case(k) { Some(v.trim().to_string()) } else { None } }).unwrap_or_default();
         let host = get("Host");
+        let name = host.rsplit_once(':').map_or(host.as_str(), |x| x.0);
         // only pages of this very server may look at the screen
-        let local = matches!(host.rsplit_once(':').map_or(host.as_str(), |x| x.0), "localhost" | "127.0.0.1" | "[::1]");
-        if local && q.starts_with("GET /ws ") && get("Origin") == format!("http://{host}") {
+        let local = matches!(name, "localhost" | "127.0.0.1" | "[::1]") || name.ends_with(".app.github.dev");
+        let origin = get("Origin");
+        if local && q.starts_with("GET /ws ") && (origin == format!("http://{host}") || origin == format!("https://{host}")) {
             let k = b64(&sha1(format!("{}258EAFA5-E914-47DA-95CA-C5AB0DC85B11", get("Sec-WebSocket-Key")).as_bytes()));
             self.out.extend(format!("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {k}\r\n\r\n").bytes());
             self.up = true;
